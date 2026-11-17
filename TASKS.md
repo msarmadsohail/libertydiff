@@ -132,7 +132,7 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
 - [x] **6.4 Results tables.** `python -m bench.report` runs `libertydiff` on every finished cell and writes `results/<kit>.csv` (one row per point) and `results/<kit>.md` (one row per cell and table: points compared, points unmatched, median and worst in percent and picoseconds).
   Done when: both files exist for both kits and the Markdown tables carry the point counts.
 
-- [ ] **6.5 Independent cross-check.** Keep the hand-written bench from milestone 3b as `bench/handbench.py`, able to run one cell's full grid without CharLib. Run it for one inverter per kit.
+- [x] **6.5 Independent cross-check.** Keep the hand-written bench from milestone 3b as `bench/handbench.py`, able to run one cell's full grid without CharLib. Run it for one inverter per kit.
   Done when: `results/crosscheck.md` gives, per kit, the median and worst difference between CharLib and the hand bench over the stated number of points.
 
 ## Milestone 7 — run it (branch `m7-results`)

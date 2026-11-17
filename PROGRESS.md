@@ -209,3 +209,9 @@ What was done: added `bench/report.py` to compare every finished cell, write per
 Command that proves it: `.venv/Scripts/python.exe -m bench.report`; inspect `results/sky130_fd_sc_hd.{csv,md}` and `results/sg13g2_stdcell.{csv,md}`.
 Result: both CSV and Markdown files exist. Each kit currently has 196 compared points for its finished inverter, zero unmatched; all other cells are explicitly listed as not run.
 Surprises or open points: result tables do not hide unfinished cells; they remain visible with `not run` rather than being omitted.
+
+## 2026-11-17 — task 6.5 — done
+What was done: added `bench/handbench.py` for independent full-grid ngspice runs. Reused the milestone 3c SkyWater cross-check as directed and ran only IHP. Corrected the IHP hand deck's missing VSS source and overlapping PWL edges, then completed all 49 points. Wrote `results/crosscheck.md`.
+Command that proves it: `.venv/Scripts/python.exe -m bench.handbench --kit sg13g2_stdcell --jobs 2`; compare `work/handbench/sg13g2_stdcell/inv_1.json` against `work/m3c-ihp.lib` with `libertydiff`.
+Result: SkyWater reused 196 of 196 points, every table median below 1 ps. IHP 196 of 196 points, zero unmatched; medians cell_fall 0.505000 ps, cell_rise 0.491000 ps, fall_transition 2.37990 ps, rise_transition 2.27800 ps; worst 27.3570, 137.300, 86.0360 and 160.230 ps.
+Surprises or open points: overlapping PWL edges caused non-monotonic time points and missing thresholds; separating the edges fixed the accepted IHP run. A new SkyWater rerun was stopped per owner direction.
