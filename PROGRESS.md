@@ -203,3 +203,9 @@ What was done: added `bench/run.py` with kit fetching, foundry-grid extraction, 
 Command that proves it: `.venv/Scripts/python.exe -m bench.run --kit sky130_fd_sc_hd --cells inv_1 --jobs 4` twice; compare both generated files with `libertydiff.compare_paths(..., cells=[...])`.
 Result: SkyWater 196 points, median 14.5940507488%, worst 405.276884%, zero unmatched; second invocation resumed without redoing the cell. IHP 196 points, median 4.65003265250%, worst 64.5966283%, zero unmatched. Both medians meet the owner-relaxed 0.5-point check.
 Surprises or open points: SkyWater differs from milestone 3c's 14.9399% median by 0.34595 points because default CharLib uses its `max` criterion over nonmasking states and its default transient window. The owner accepted this difference and directed retaining default settings; the `combinational_average` experiment was stopped. Longer transient windows stalled and were not used.
+
+## 2026-11-17 — task 6.4 — done
+What was done: added `bench/report.py` to compare every finished cell, write per-cell point CSVs and combined `results/<kit>.csv`, and write per-cell/table Markdown summaries with compared/unmatched counts and both measures. Imported the completed IHP run record and generated both kits' files.
+Command that proves it: `.venv/Scripts/python.exe -m bench.report`; inspect `results/sky130_fd_sc_hd.{csv,md}` and `results/sg13g2_stdcell.{csv,md}`.
+Result: both CSV and Markdown files exist. Each kit currently has 196 compared points for its finished inverter, zero unmatched; all other cells are explicitly listed as not run.
+Surprises or open points: result tables do not hide unfinished cells; they remain visible with `not run` rather than being omitted.

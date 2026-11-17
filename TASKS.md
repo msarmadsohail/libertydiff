@@ -129,7 +129,7 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
   Done when: it reproduces the milestone 3c figures for SkyWater `inv_1` (schematic netlist) and IHP `sg13g2_inv_1` within 0.5 percentage point of the median, and any difference is explained in `PROGRESS.md`.
   Owner note, 2026-11-17: the first version of this check asked for 0.1 point, which was too tight and cost hours. A 0.345-point difference traced to CharLib's default way of combining input states is an acceptable, explained difference. Keep CharLib's default settings, write down which setting causes the difference, and move on. Do not change measurement settings only to match an earlier figure; the benchmark states its method, it does not chase a number.
 
-- [ ] **6.4 Results tables.** `python -m bench.report` runs `libertydiff` on every finished cell and writes `results/<kit>.csv` (one row per point) and `results/<kit>.md` (one row per cell and table: points compared, points unmatched, median and worst in percent and picoseconds).
+- [x] **6.4 Results tables.** `python -m bench.report` runs `libertydiff` on every finished cell and writes `results/<kit>.csv` (one row per point) and `results/<kit>.md` (one row per cell and table: points compared, points unmatched, median and worst in percent and picoseconds).
   Done when: both files exist for both kits and the Markdown tables carry the point counts.
 
 - [ ] **6.5 Independent cross-check.** Keep the hand-written bench from milestone 3b as `bench/handbench.py`, able to run one cell's full grid without CharLib. Run it for one inverter per kit.
