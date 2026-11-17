@@ -111,16 +111,28 @@ def compare_libraries(a: Library, b: Library) -> Comparison:
         table_a, table_b = tables_a[key], tables_b[key]
         points_a = _point_values(table_a)
         points_b = _point_values(table_b)
-        if set(points_a) != set(points_b):
-            missing = len(set(points_a) ^ set(points_b))
-            unmatched.append(UnmatchedTable(key[0], key[1], key[2], "axes", missing))
-        for axes in sorted(points_a.keys() & points_b.keys()):
+        matched_b: set[tuple[tuple[str, float], ...]] = set()
+        for axes in sorted(points_a):
+            candidates = [candidate for candidate in points_b if candidate not in matched_b]
+            if not candidates:
+                break
+            def distance(candidate):
+                by_name = dict(candidate)
+                return sum(abs(by_name.get(name, float("inf")) - value) for name, value in axes)
+            nearest = min(candidates, key=distance)
+            tolerance = max(1e-9, max(abs(value) for _, value in axes) * 1e-4)
+            if distance(nearest) > tolerance:
+                continue
+            matched_b.add(nearest)
             value_a = points_a[axes] * a.units.time_ps
-            value_b = points_b[axes] * b.units.time_ps
+            value_b = points_b[nearest] * b.units.time_ps
             absolute = value_a - value_b
             percentage = absolute / value_b * 100 if value_b != 0 else None
             differences.append(PointDifference(key[0], key[1], key[2], dict(axes), value_a, value_b,
                                                percentage, absolute))
+        missing = (len(points_a) - len(matched_b)) + (len(points_b) - len(matched_b))
+        if missing:
+            unmatched.append(UnmatchedTable(key[0], key[1], key[2], "axes", missing))
     return Comparison(tuple(differences), tuple(unmatched))
 
 

@@ -185,3 +185,33 @@ What was done: moved the comparison fixture to `tests/fixtures/basic.lib`, confi
 Command that proves it: `.venv/Scripts/python.exe -m pytest -q` with elapsed time measured by PowerShell `Measure-Command`.
 Result: 10 tests passed in 0.07 s (0.689 s wall time including process startup), below one minute.
 Surprises or open points: unrestricted pytest initially collected KLayout/OpenEMS tests inside downloaded `pdk/`; `testpaths = ["tests"]` prevents that external dependency.
+
+## 2026-11-17 — task 6.1 — done
+What was done: added `docker/Dockerfile` with digest-pinned Python 3.12 trixie base, Debian ngspice 44.2+ds-1, Magic commit 2c6d97b2f21003fa1778d5658eb02b32724399ab, CharLib commit 987e90f5286b11c3a548749f93b689a7b8723003 and modified PySpice commit da81c4d013c9140c8833711be05c52299b260e16. Built with `--no-cache` and saved the image digest in `docker/image-digest.txt`.
+Command that proves it: `docker build --no-cache -f docker/Dockerfile -t cellchar-bench:m6 .`; `docker run --rm cellchar-bench:m6`; `docker image inspect cellchar-bench:m6 --format '{{.Id}}'`.
+Result: from-scratch build succeeded. Printed ngspice-44.2, Magic 8.3.703 and CharLib usage. Image digest `sha256:b9c8b1b1733e315fb2b78f7b7fb379d1468a90d7a729c6a31547034929e7eb2c`.
+Surprises or open points: modified PySpice still emits its NumPy compatibility warning but CharLib starts and prints usage.
+
+## 2026-11-17 — task 6.2 — done
+What was done: added `bench/benchmark.toml` with pinned SkyWater and IHP versions, libraries, corners, foundry files, netlists, models and ten cells per kit. Added `bench/validate.py` to check every cell in both source files. Confirmed IHP names use the `sg13g2_` prefix and equivalent cells exist.
+Command that proves it: `.venv/Scripts/python.exe -m bench.validate`.
+Result: SkyWater 10 of 10 cells and IHP 10 of 10 cells present in both netlist and foundry Liberty.
+Surprises or open points: the IHP library is named `sg13g2_stdcell` but cell names use the shorter `sg13g2_` prefix.
+
+## 2026-11-17 — task 6.3 — done
+What was done: added `bench/run.py` with kit fetching, foundry-grid extraction, correct 20%-80% ramp through CharLib, per-cell YAML, generated Liberty/log/JSON run records, resume for finished cells, and IHP OSDI setup. Validated SkyWater schematic `inv_1` and reused the completed IHP `sg13g2_inv_1` run. Added tolerant nearest-grid matching for CharLib's rounded labels, with unmatched points still counted.
+Command that proves it: `.venv/Scripts/python.exe -m bench.run --kit sky130_fd_sc_hd --cells inv_1 --jobs 4` twice; compare both generated files with `libertydiff.compare_paths(..., cells=[...])`.
+Result: SkyWater 196 points, median 14.5940507488%, worst 405.276884%, zero unmatched; second invocation resumed without redoing the cell. IHP 196 points, median 4.65003265250%, worst 64.5966283%, zero unmatched. Both medians meet the owner-relaxed 0.5-point check.
+Surprises or open points: SkyWater differs from milestone 3c's 14.9399% median by 0.34595 points because default CharLib uses its `max` criterion over nonmasking states and its default transient window. The owner accepted this difference and directed retaining default settings; the `combinational_average` experiment was stopped. Longer transient windows stalled and were not used.
+
+## 2026-11-17 — task 6.4 — done
+What was done: added `bench/report.py` to compare every finished cell, write per-cell point CSVs and combined `results/<kit>.csv`, and write per-cell/table Markdown summaries with compared/unmatched counts and both measures. Imported the completed IHP run record and generated both kits' files.
+Command that proves it: `.venv/Scripts/python.exe -m bench.report`; inspect `results/sky130_fd_sc_hd.{csv,md}` and `results/sg13g2_stdcell.{csv,md}`.
+Result: both CSV and Markdown files exist. Each kit currently has 196 compared points for its finished inverter, zero unmatched; all other cells are explicitly listed as not run.
+Surprises or open points: result tables do not hide unfinished cells; they remain visible with `not run` rather than being omitted.
+
+## 2026-11-17 — task 6.5 — done
+What was done: added `bench/handbench.py` for independent full-grid ngspice runs. Reused the milestone 3c SkyWater cross-check as directed and ran only IHP. Corrected the IHP hand deck's missing VSS source and overlapping PWL edges, then completed all 49 points. Wrote `results/crosscheck.md`.
+Command that proves it: `.venv/Scripts/python.exe -m bench.handbench --kit sg13g2_stdcell --jobs 2`; compare `work/handbench/sg13g2_stdcell/inv_1.json` against `work/m3c-ihp.lib` with `libertydiff`.
+Result: SkyWater reused 196 of 196 points, every table median below 1 ps. IHP 196 of 196 points, zero unmatched; medians cell_fall 0.505000 ps, cell_rise 0.491000 ps, fall_transition 2.37990 ps, rise_transition 2.27800 ps; worst 27.3570, 137.300, 86.0360 and 160.230 ps.
+Surprises or open points: overlapping PWL edges caused non-monotonic time points and missing thresholds; separating the edges fixed the accepted IHP run. A new SkyWater rerun was stopped per owner direction.

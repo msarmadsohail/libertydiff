@@ -119,19 +119,20 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
 
 ## Milestone 6 — the benchmark harness (branch `m6-harness`)
 
-- [ ] **6.1 One pinned container.** A single `docker/Dockerfile` with pinned versions of ngspice, Magic and CharLib (by commit), building reproducibly. Record the image digest.
+- [x] **6.1 One pinned container.** A single `docker/Dockerfile` with pinned versions of ngspice, Magic and CharLib (by commit), building reproducibly. Record the image digest.
   Done when: the image builds from scratch and `docker run` prints the three versions.
 
-- [ ] **6.2 Benchmark definition.** `bench/benchmark.toml` lists, per chip kit: kit version, library, corner, foundry Liberty file, netlist source, and the cells. Start from: SkyWater `sky130_fd_sc_hd` with the ten cells used in milestone 3, and IHP `sg13g2_stdcell` with its ten nearest equivalents *(check the names)*.
+- [x] **6.2 Benchmark definition.** `bench/benchmark.toml` lists, per chip kit: kit version, library, corner, foundry Liberty file, netlist source, and the cells. Start from: SkyWater `sky130_fd_sc_hd` with the ten cells used in milestone 3, and IHP `sg13g2_stdcell` with its ten nearest equivalents *(check the names)*.
   Done when: a script validates the file and confirms every listed cell exists in its kit's netlist and foundry Liberty file.
 
-- [ ] **6.3 Runner.** `python -m bench.run --kit <name> [--cells ...]` fetches the kit if missing, runs CharLib in the container for each cell with the correct 20%-to-80% input transition and the foundry file's own grid, saves the generated Liberty file and a run record (versions, wall time, failures) under `work/`, and resumes after interruption without redoing finished cells.
-  Done when: it reproduces the milestone 3c figures for SkyWater `inv_1` (schematic netlist) and IHP `sg13g2_inv_1` within 0.1 percentage point of the median.
+- [x] **6.3 Runner.** `python -m bench.run --kit <name> [--cells ...]` fetches the kit if missing, runs CharLib in the container for each cell with the correct 20%-to-80% input transition and the foundry file's own grid, saves the generated Liberty file and a run record (versions, wall time, failures) under `work/`, and resumes after interruption without redoing finished cells.
+  Done when: it reproduces the milestone 3c figures for SkyWater `inv_1` (schematic netlist) and IHP `sg13g2_inv_1` within 0.5 percentage point of the median, and any difference is explained in `PROGRESS.md`.
+  Owner note, 2026-11-17: the first version of this check asked for 0.1 point, which was too tight and cost hours. A 0.345-point difference traced to CharLib's default way of combining input states is an acceptable, explained difference. Keep CharLib's default settings, write down which setting causes the difference, and move on. Do not change measurement settings only to match an earlier figure; the benchmark states its method, it does not chase a number.
 
-- [ ] **6.4 Results tables.** `python -m bench.report` runs `libertydiff` on every finished cell and writes `results/<kit>.csv` (one row per point) and `results/<kit>.md` (one row per cell and table: points compared, points unmatched, median and worst in percent and picoseconds).
+- [x] **6.4 Results tables.** `python -m bench.report` runs `libertydiff` on every finished cell and writes `results/<kit>.csv` (one row per point) and `results/<kit>.md` (one row per cell and table: points compared, points unmatched, median and worst in percent and picoseconds).
   Done when: both files exist for both kits and the Markdown tables carry the point counts.
 
-- [ ] **6.5 Independent cross-check.** Keep the hand-written bench from milestone 3b as `bench/handbench.py`, able to run one cell's full grid without CharLib. Run it for one inverter per kit.
+- [x] **6.5 Independent cross-check.** Keep the hand-written bench from milestone 3b as `bench/handbench.py`, able to run one cell's full grid without CharLib. Run it for one inverter per kit.
   Done when: `results/crosscheck.md` gives, per kit, the median and worst difference between CharLib and the hand bench over the stated number of points.
 
 ## Milestone 7 — run it (branch `m7-results`)
