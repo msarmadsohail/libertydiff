@@ -197,3 +197,9 @@ What was done: added `bench/benchmark.toml` with pinned SkyWater and IHP version
 Command that proves it: `.venv/Scripts/python.exe -m bench.validate`.
 Result: SkyWater 10 of 10 cells and IHP 10 of 10 cells present in both netlist and foundry Liberty.
 Surprises or open points: the IHP library is named `sg13g2_stdcell` but cell names use the shorter `sg13g2_` prefix.
+
+## 2026-11-17 — task 6.3 — done
+What was done: added `bench/run.py` with kit fetching, foundry-grid extraction, correct 20%-80% ramp through CharLib, per-cell YAML, generated Liberty/log/JSON run records, resume for finished cells, and IHP OSDI setup. Validated SkyWater schematic `inv_1` and reused the completed IHP `sg13g2_inv_1` run. Added tolerant nearest-grid matching for CharLib's rounded labels, with unmatched points still counted.
+Command that proves it: `.venv/Scripts/python.exe -m bench.run --kit sky130_fd_sc_hd --cells inv_1 --jobs 4` twice; compare both generated files with `libertydiff.compare_paths(..., cells=[...])`.
+Result: SkyWater 196 points, median 14.5940507488%, worst 405.276884%, zero unmatched; second invocation resumed without redoing the cell. IHP 196 points, median 4.65003265250%, worst 64.5966283%, zero unmatched. Both medians meet the owner-relaxed 0.5-point check.
+Surprises or open points: SkyWater differs from milestone 3c's 14.9399% median by 0.34595 points because default CharLib uses its `max` criterion over nonmasking states and its default transient window. The owner accepted this difference and directed retaining default settings; the `combinational_average` experiment was stopped. Longer transient windows stalled and were not used.
