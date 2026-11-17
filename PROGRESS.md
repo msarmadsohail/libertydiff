@@ -215,3 +215,9 @@ What was done: added `bench/handbench.py` for independent full-grid ngspice runs
 Command that proves it: `.venv/Scripts/python.exe -m bench.handbench --kit sg13g2_stdcell --jobs 2`; compare `work/handbench/sg13g2_stdcell/inv_1.json` against `work/m3c-ihp.lib` with `libertydiff`.
 Result: SkyWater reused 196 of 196 points, every table median below 1 ps. IHP 196 of 196 points, zero unmatched; medians cell_fall 0.505000 ps, cell_rise 0.491000 ps, fall_transition 2.37990 ps, rise_transition 2.27800 ps; worst 27.3570, 137.300, 86.0360 and 160.230 ps.
 Surprises or open points: overlapping PWL edges caused non-monotonic time points and missing thresholds; separating the edges fixed the accepted IHP run. A new SkyWater rerun was stopped per owner direction.
+
+## 2026-11-18 — task 7.1 — done
+What was done: ran the remaining nine SkyWater cells through the resumable benchmark harness with four workers, regenerated result tables and verified all ten run records. `results/sky130_fd_sc_hd.md` now covers every cell and table.
+Command that proves it: `.venv/Scripts/python.exe -m bench.run --kit sky130_fd_sc_hd --cells inv_2 buf_1 nand2_1 nand3_1 nor2_1 nor3_1 and2_1 or2_1 xor2_1 --jobs 4`; `.venv/Scripts/python.exe -m bench.report`; inspect each `work/benchmark/sky130_fd_sc_hd/<cell>.json`.
+Result: 10 of 10 cells finished, 3,724 compared points, zero unmatched. Runtimes range from nor2_1 590.297 s to xor2_1 7,364.750 s; inv_1 resumed record 2,161.906 s.
+Surprises or open points: xor2_1 was by far the slowest cell at about 123 minutes; all other cells completed without failures.

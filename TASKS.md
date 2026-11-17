@@ -137,7 +137,7 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
 
 ## Milestone 7 — run it (branch `m7-results`)
 
-- [ ] **7.1 SkyWater, ten cells, schematic netlists.**
+- [x] **7.1 SkyWater, ten cells, schematic netlists.**
   Done when: `results/sky130_fd_sc_hd.md` covers all ten cells, or names each cell that failed and why.
 - [ ] **7.2 SkyWater, ten cells, extracted netlists.** Extract each cell with Magic including parasitic capacitance and rerun.
   Done when: the results file shows schematic against extracted, per cell.
