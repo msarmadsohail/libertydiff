@@ -149,7 +149,7 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
 
 ## Milestone 8 — make it publishable (branch `m8-release`)
 
-- [ ] **8.1 README.** What the tool does, a two-minute quick start for `libertydiff compare`, how to reproduce the benchmark, the headline results table with point counts, and a "What this does not show" section taken from `docs/SPEC.md`. No claim that any tool or kit is wrong: the tables state differences, not blame.
+- [x] **8.1 README.** What the tool does, a two-minute quick start for `libertydiff compare`, how to reproduce the benchmark, the headline results table with point counts, and a "What this does not show" section taken from `docs/SPEC.md`. No claim that any tool or kit is wrong: the tables state differences, not blame.
 - [ ] **8.2 Findings page.** `docs/findings.md`: the measured differences per kit, the two early mistakes that produced wrong figures (the ramp definition and the table orientation) and how they were caught, and what remains unexplained.
 - [ ] **8.3 Licence and notices.** Apache-2.0 `LICENSE`. CharLib, ngspice and Magic are used as external tools inside the container and are not copied into this repository; state their licences and pinned versions in `docs/third-party.md`. Do not commit any foundry file. *(Check that the kits' licences allow publishing generated Liberty files; if unsure, publish the difference tables only and say so.)*
 - [ ] **8.4 Continuous testing.** `.github/workflows/tests.yml` running `pytest` on Python 3.10 and 3.12. It cannot run until the owner publishes; verify it locally by running the same commands.

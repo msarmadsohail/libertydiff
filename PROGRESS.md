@@ -234,6 +234,12 @@ Command that proves it: inspect `work/benchmark/sg13g2_stdcell/*.json`; `docker 
 Result: 2 of 10 IHP cells have complete results: inv_1 196 points and nand2_1 392 points, zero unmatched. inv_2, buf_1 and nor2_1 are explicitly marked not finished within 3 hours; nand3_1, nor3_1, and2_1, or2_1 and xor2_1 are not run.
 Surprises or open points: IHP PSP simulations are much slower than SkyWater on this machine. nand2_1's completed Liberty was validated as 8 tables × 49 values after its parent exited without writing a record.
 
+## 2026-11-19 — task 8.1 — done
+What was done: updated `README.md` with the comparison quick start, two-command benchmark reproduction after the container build, headline results with point counts and source links, full-kit coverage and the required limitations. Removed outdated early/planned status. Verified every headline figure against its result CSV.
+Command that proves it: Python `csv`/`statistics` calculation of median and worst percentage and picosecond differences for each of the five linked result files.
+Result: README figures match the CSVs: SkyWater inv_1 schematic 14.5941%/20.5034 ps, extracted 14.6039%/24.5942 ps; nand2_1 9.30062%/13.4552 ps; IHP inv_1 4.65003%/15.2825 ps; nand2_1 3.50945%/13.5150 ps.
+Surprises or open points: the first draft mixed per-table and overall medians from older reports; direct CSV calculation caught and corrected it.
+
 
 ## 2026-11-18 — task 6.3 timeout cleanup — done
 What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.
