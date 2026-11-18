@@ -227,3 +227,10 @@ What was done: added `bench/extract.py` to extract each Magic layout with parasi
 Command that proves it: `.venv/Scripts/python.exe -m bench.extract --cells inv_1 inv_2 buf_1 nand2_1 nand3_1 nor2_1 nor3_1 and2_1 or2_1 xor2_1 --jobs 4`; `.venv/Scripts/python.exe -m bench.extract --cells xor2_1 --jobs 1`; `.venv/Scripts/python.exe -m bench.report`; inspect all ten records.
 Result: 10 of 10 extracted cells finished, 3,724 schematic + 3,724 extracted compared points, zero unmatched. Every extracted netlist has explicit capacitors (15 to 46 per cell). `results/sky130_fd_sc_hd.md` shows both netlist variants per cell.
 Surprises or open points: initial identical results revealed resume incorrectly reused schematic outputs; resume now requires the record's netlist to match. xor2_1 succeeded with one worker after a multiprocessing startup failure.
+
+
+## 2026-11-18 — task 6.3 timeout cleanup — done
+What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.
+Command that proves it: `$env:PYTHONPATH='E:\Personal\cellchar'; .venv/Scripts/python.exe -m pytest tests/test_run.py tests/test_reader.py tests/test_diff.py -q`; `docker stop 7a21f20a6da0`.
+Result: 11 tests passed, including a simulated subprocess timeout that requires `docker stop cellchar-sg13g2_stdcell-inv_2`; `buf_1` container stopped. No simulation cell rerun was triggered by this test.
+Surprises or open points: the original `docker run --rm` client could be killed by subprocess timeout while its unnamed container continued consuming workers. The active `nand2_1` run is allowed to finish before the requested single `nor2_1` run.
