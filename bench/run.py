@@ -72,6 +72,12 @@ def write_config(kit: str, definition: dict, cell: str, foundry, path: Path) -> 
         models = "/work/work/bench-models/sg13g2_stdcell.spice"
         nodes = "        primary_ground: {name: VSS, voltage: 0}"
     power_name = "VPWR" if kit == "sky130_fd_sc_hd" else "VDD"
+    if definition["netlist"].startswith("/pdk/") or definition["netlist"].startswith("/work/"):
+        netlist = definition["netlist"]
+    elif definition["netlist"].startswith("/"):
+        netlist = f"/work{definition['netlist']}"
+    else:
+        netlist = f"/pdk/{definition['netlist']}"
     text = f"""settings:
     lib_name: {full_name}_benchmark
     temperature: {definition['temperature']}
@@ -83,7 +89,7 @@ def write_config(kit: str, definition: dict, cell: str, foundry, path: Path) -> 
 {nodes}
     logic_thresholds: {{low: 0.2, high: 0.8, rising: 0.5, falling: 0.5}}
     cell_defaults:
-        netlist: /pdk/{definition['netlist']}
+        netlist: {netlist}
         models: [{models}]
         data_slews: [{', '.join(f'{v:.10g}' for v in slews)}]
         loads: [{', '.join(f'{v:.10g}' for v in loads)}]
@@ -145,7 +151,7 @@ def run_cell(kit: str, definition: dict, cell: str, repo: Path, pdk_root: Path,
     record_path = output_dir / f"{cell}.json"
     if lib_path.exists() and record_path.exists():
         record = json.loads(record_path.read_text())
-        if record.get("status") == "finished":
+        if record.get("status") == "finished" and record.get("netlist") == definition["netlist"]:
             return {**record, "resumed": True}
     root = kit_root(definition, pdk_root)
     foundry = read_library(root / definition["foundry"])
@@ -171,6 +177,7 @@ def run_cell(kit: str, definition: dict, cell: str, repo: Path, pdk_root: Path,
     status = "finished" if returncode == 0 and lib_path.exists() else "failed"
     record = {
         "kit": kit, "cell": cell, "status": status, "returncode": returncode,
+        "netlist": definition["netlist"],
         "started": started.isoformat(), "wall_seconds": time.monotonic() - begin,
         "image": image, "command": command, "log": str(log_path.relative_to(repo)),
     }

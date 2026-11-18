@@ -221,3 +221,9 @@ What was done: ran the remaining nine SkyWater cells through the resumable bench
 Command that proves it: `.venv/Scripts/python.exe -m bench.run --kit sky130_fd_sc_hd --cells inv_2 buf_1 nand2_1 nand3_1 nor2_1 nor3_1 and2_1 or2_1 xor2_1 --jobs 4`; `.venv/Scripts/python.exe -m bench.report`; inspect each `work/benchmark/sky130_fd_sc_hd/<cell>.json`.
 Result: 10 of 10 cells finished, 3,724 compared points, zero unmatched. Runtimes range from nor2_1 590.297 s to xor2_1 7,364.750 s; inv_1 resumed record 2,161.906 s.
 Surprises or open points: xor2_1 was by far the slowest cell at about 123 minutes; all other cells completed without failures.
+
+## 2026-11-18 — task 7.2 — done
+What was done: added `bench/extract.py` to extract each Magic layout with parasitic capacitance, back up schematic outputs, and rerun CharLib. Made resume netlist-aware and added schematic/extracted columns to `bench/report.py`. Retried extracted xor2_1 with one worker after multiprocessing startup failure. Regenerated results.
+Command that proves it: `.venv/Scripts/python.exe -m bench.extract --cells inv_1 inv_2 buf_1 nand2_1 nand3_1 nor2_1 nor3_1 and2_1 or2_1 xor2_1 --jobs 4`; `.venv/Scripts/python.exe -m bench.extract --cells xor2_1 --jobs 1`; `.venv/Scripts/python.exe -m bench.report`; inspect all ten records.
+Result: 10 of 10 extracted cells finished, 3,724 schematic + 3,724 extracted compared points, zero unmatched. Every extracted netlist has explicit capacitors (15 to 46 per cell). `results/sky130_fd_sc_hd.md` shows both netlist variants per cell.
+Surprises or open points: initial identical results revealed resume incorrectly reused schematic outputs; resume now requires the record's netlist to match. xor2_1 succeeded with one worker after a multiprocessing startup failure.

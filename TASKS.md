@@ -139,7 +139,7 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
 
 - [x] **7.1 SkyWater, ten cells, schematic netlists.**
   Done when: `results/sky130_fd_sc_hd.md` covers all ten cells, or names each cell that failed and why.
-- [ ] **7.2 SkyWater, ten cells, extracted netlists.** Extract each cell with Magic including parasitic capacitance and rerun.
+- [x] **7.2 SkyWater, ten cells, extracted netlists.** Extract each cell with Magic including parasitic capacitance and rerun.
   Done when: the results file shows schematic against extracted, per cell.
 - [ ] **7.3 IHP, ten cells.**
   Done when: `results/sg13g2_stdcell.md` covers all ten or names the failures.
