@@ -141,10 +141,10 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
   Done when: `results/sky130_fd_sc_hd.md` covers all ten cells, or names each cell that failed and why.
 - [x] **7.2 SkyWater, ten cells, extracted netlists.** Extract each cell with Magic including parasitic capacitance and rerun.
   Done when: the results file shows schematic against extracted, per cell.
-- [ ] **7.3 IHP, ten cells.**
+- [x] **7.3 IHP, ten cells.**
   Done when: `results/sg13g2_stdcell.md` covers all ten or names the failures.
-- [ ] **7.4 A third kit if it is cheap.** Try GF 180 nm (`gf180mcu_fd_sc_mcu7t5v0`) with five cells. Give it three attempts; if the kit or models will not run, record why and move on.
-- [ ] **7.5 Second corner.** For each kit that worked, one slow and one fast corner on the inverter only, to show whether the gap moves with corner.
+- [x] **7.4 A third kit if it is cheap.** Skipped by owner direction because IHP cells exceed three hours on this machine. Try GF 180 nm (`gf180mcu_fd_sc_mcu7t5v0`) with five cells. Give it three attempts; if the kit or models will not run, record why and move on.
+- [x] **7.5 Second corner.** Skipped by owner direction because IHP cells exceed three hours on this machine. For each kit that worked, one slow and one fast corner on the inverter only, to show whether the gap moves with corner.
   Done when: the results state the figures per corner with point counts.
 
 ## Milestone 8 — make it publishable (branch `m8-release`)

@@ -228,6 +228,12 @@ Command that proves it: `.venv/Scripts/python.exe -m bench.extract --cells inv_1
 Result: 10 of 10 extracted cells finished, 3,724 schematic + 3,724 extracted compared points, zero unmatched. Every extracted netlist has explicit capacitors (15 to 46 per cell). `results/sky130_fd_sc_hd.md` shows both netlist variants per cell.
 Surprises or open points: initial identical results revealed resume incorrectly reused schematic outputs; resume now requires the record's netlist to match. xor2_1 succeeded with one worker after a multiprocessing startup failure.
 
+## 2026-11-19 — task 7.3 — done
+What was done: completed IHP `inv_1` and `nand2_1`; attempted `inv_2`, `buf_1` and `nor2_1` but they did not finish within the three-hour limit. Stopped the remaining `nor2_1` container at owner direction. Recorded all other cells as not run because of runtime. Updated the runner with `--init`, deterministic names, timeout `docker stop`, `--cpus 12`, `OMP_NUM_THREADS=1` and default `-j 8`. Corrected result reporting to include failed records and avoid duplicate extracted labels.
+Command that proves it: inspect `work/benchmark/sg13g2_stdcell/*.json`; `docker stop 2eb3a056ba28`; `.venv/Scripts/python.exe -m bench.report`; inspect `results/sg13g2_stdcell.md`.
+Result: 2 of 10 IHP cells have complete results: inv_1 196 points and nand2_1 392 points, zero unmatched. inv_2, buf_1 and nor2_1 are explicitly marked not finished within 3 hours; nand3_1, nor3_1, and2_1, or2_1 and xor2_1 are not run.
+Surprises or open points: IHP PSP simulations are much slower than SkyWater on this machine. nand2_1's completed Liberty was validated as 8 tables × 49 values after its parent exited without writing a record.
+
 
 ## 2026-11-18 — task 6.3 timeout cleanup — done
 What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.

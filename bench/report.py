@@ -26,18 +26,22 @@ def main() -> None:
                     "| Cell | Netlist | Table | Compared | Unmatched | Median % | Worst % | Median ps | Worst ps |",
                     "|---|---|---|---:|---:|---:|---:|---:|---:|"]
         for cell in definition["cells"]:
-            variants = [("schematic", repo / "work" / "benchmark" / kit / f"{cell}-schematic.lib"),
-                        ("extracted", repo / "work" / "benchmark" / kit / f"{cell}.lib")]
+            variants = [("schematic", repo / "work" / "benchmark" / kit / f"{cell}-schematic.lib")]
+            if kit == "sky130_fd_sc_hd":
+                variants.append(("extracted", repo / "work" / "benchmark" / kit / f"{cell}.lib"))
             for netlist_kind, generated in variants:
                 if netlist_kind == "schematic" and not generated.exists():
                     generated = repo / "work" / "benchmark" / kit / f"{cell}.lib"
                 record_path = generated.with_suffix(".json")
-                if not generated.exists() or not record_path.exists():
+                if not record_path.exists():
                     markdown.append(f"| {cell} | {netlist_kind} | all | 0 | 0 | not run | not run | not run | not run |")
                     continue
                 record = json.loads(record_path.read_text())
+                if not generated.exists() and record.get("status") == "finished":
+                    raise FileNotFoundError(f"Finished record has no Liberty file: {generated}")
                 if record.get("status") != "finished":
-                    markdown.append(f"| {cell} | {netlist_kind} | all | 0 | 0 | failed | failed | failed | failed |")
+                    outcome = "not finished within 3 hours" if record.get("returncode") == 124 else "failed"
+                    markdown.append(f"| {cell} | {netlist_kind} | all | 0 | 0 | {outcome} | {outcome} | {outcome} | {outcome} |")
                     continue
                 full_name = ("sky130_fd_sc_hd__" if kit == "sky130_fd_sc_hd" else "sg13g2_") + cell
                 comparison = compare_paths(generated, foundry, cells=[full_name])
