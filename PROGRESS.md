@@ -240,6 +240,12 @@ Command that proves it: Python `csv`/`statistics` calculation of median and wors
 Result: README figures match the CSVs: SkyWater inv_1 schematic 14.5941%/20.5034 ps, extracted 14.6039%/24.5942 ps; nand2_1 9.30062%/13.4552 ps; IHP inv_1 4.65003%/15.2825 ps; nand2_1 3.50945%/13.5150 ps.
 Surprises or open points: the first draft mixed per-table and overall medians from older reports; direct CSV calculation caught and corrected it.
 
+## 2026-11-19 — task 8.2 — done
+What was done: wrote `docs/findings.md` with measured differences per kit, independent method agreement, the ramp-definition and table-orientation mistakes with the checks that caught them, and remaining unknowns.
+Command that proves it: inspect `docs/findings.md` against `results/sky130_fd_sc_hd.md`, `results/sg13g2_stdcell.md`, `results/crosscheck.md`, `reports/m3b-ramp.md` and `reports/m3b-charlib.md`.
+Result: findings page contains all required topics and point counts; no blame or silicon-accuracy claim.
+Surprises or open points: the page explicitly distinguishes kit-following percentage differences from similar absolute-time residuals and leaves model versus foundry-method effects unresolved.
+
 
 ## 2026-11-18 — task 6.3 timeout cleanup — done
 What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.
