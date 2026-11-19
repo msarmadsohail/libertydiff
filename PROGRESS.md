@@ -215,3 +215,52 @@ What was done: added `bench/handbench.py` for independent full-grid ngspice runs
 Command that proves it: `.venv/Scripts/python.exe -m bench.handbench --kit sg13g2_stdcell --jobs 2`; compare `work/handbench/sg13g2_stdcell/inv_1.json` against `work/m3c-ihp.lib` with `libertydiff`.
 Result: SkyWater reused 196 of 196 points, every table median below 1 ps. IHP 196 of 196 points, zero unmatched; medians cell_fall 0.505000 ps, cell_rise 0.491000 ps, fall_transition 2.37990 ps, rise_transition 2.27800 ps; worst 27.3570, 137.300, 86.0360 and 160.230 ps.
 Surprises or open points: overlapping PWL edges caused non-monotonic time points and missing thresholds; separating the edges fixed the accepted IHP run. A new SkyWater rerun was stopped per owner direction.
+
+## 2026-11-18 — task 7.1 — done
+What was done: ran the remaining nine SkyWater cells through the resumable benchmark harness with four workers, regenerated result tables and verified all ten run records. `results/sky130_fd_sc_hd.md` now covers every cell and table.
+Command that proves it: `.venv/Scripts/python.exe -m bench.run --kit sky130_fd_sc_hd --cells inv_2 buf_1 nand2_1 nand3_1 nor2_1 nor3_1 and2_1 or2_1 xor2_1 --jobs 4`; `.venv/Scripts/python.exe -m bench.report`; inspect each `work/benchmark/sky130_fd_sc_hd/<cell>.json`.
+Result: 10 of 10 cells finished, 3,724 compared points, zero unmatched. Runtimes range from nor2_1 590.297 s to xor2_1 7,364.750 s; inv_1 resumed record 2,161.906 s.
+Surprises or open points: xor2_1 was by far the slowest cell at about 123 minutes; all other cells completed without failures.
+
+## 2026-11-18 — task 7.2 — done
+What was done: added `bench/extract.py` to extract each Magic layout with parasitic capacitance, back up schematic outputs, and rerun CharLib. Made resume netlist-aware and added schematic/extracted columns to `bench/report.py`. Retried extracted xor2_1 with one worker after multiprocessing startup failure. Regenerated results.
+Command that proves it: `.venv/Scripts/python.exe -m bench.extract --cells inv_1 inv_2 buf_1 nand2_1 nand3_1 nor2_1 nor3_1 and2_1 or2_1 xor2_1 --jobs 4`; `.venv/Scripts/python.exe -m bench.extract --cells xor2_1 --jobs 1`; `.venv/Scripts/python.exe -m bench.report`; inspect all ten records.
+Result: 10 of 10 extracted cells finished, 3,724 schematic + 3,724 extracted compared points, zero unmatched. Every extracted netlist has explicit capacitors (15 to 46 per cell). `results/sky130_fd_sc_hd.md` shows both netlist variants per cell.
+Surprises or open points: initial identical results revealed resume incorrectly reused schematic outputs; resume now requires the record's netlist to match. xor2_1 succeeded with one worker after a multiprocessing startup failure.
+
+## 2026-11-19 — task 7.3 — done
+What was done: completed IHP `inv_1` and `nand2_1`; attempted `inv_2`, `buf_1` and `nor2_1` but they did not finish within the three-hour limit. Stopped the remaining `nor2_1` container at owner direction. Recorded all other cells as not run because of runtime. Updated the runner with `--init`, deterministic names, timeout `docker stop`, `--cpus 12`, `OMP_NUM_THREADS=1` and default `-j 8`. Corrected result reporting to include failed records and avoid duplicate extracted labels.
+Command that proves it: inspect `work/benchmark/sg13g2_stdcell/*.json`; `docker stop 2eb3a056ba28`; `.venv/Scripts/python.exe -m bench.report`; inspect `results/sg13g2_stdcell.md`.
+Result: 2 of 10 IHP cells have complete results: inv_1 196 points and nand2_1 392 points, zero unmatched. inv_2, buf_1 and nor2_1 are explicitly marked not finished within 3 hours; nand3_1, nor3_1, and2_1, or2_1 and xor2_1 are not run.
+Surprises or open points: IHP PSP simulations are much slower than SkyWater on this machine. nand2_1's completed Liberty was validated as 8 tables × 49 values after its parent exited without writing a record.
+
+## 2026-11-19 — task 8.1 — done
+What was done: updated `README.md` with the comparison quick start, two-command benchmark reproduction after the container build, headline results with point counts and source links, full-kit coverage and the required limitations. Removed outdated early/planned status. Verified every headline figure against its result CSV.
+Command that proves it: Python `csv`/`statistics` calculation of median and worst percentage and picosecond differences for each of the five linked result files.
+Result: README figures match the CSVs: SkyWater inv_1 schematic 14.5941%/20.5034 ps, extracted 14.6039%/24.5942 ps; nand2_1 9.30062%/13.4552 ps; IHP inv_1 4.65003%/15.2825 ps; nand2_1 3.50945%/13.5150 ps.
+Surprises or open points: the first draft mixed per-table and overall medians from older reports; direct CSV calculation caught and corrected it.
+
+## 2026-11-19 — task 8.2 — done
+What was done: wrote `docs/findings.md` with measured differences per kit, independent method agreement, the ramp-definition and table-orientation mistakes with the checks that caught them, and remaining unknowns.
+Command that proves it: inspect `docs/findings.md` against `results/sky130_fd_sc_hd.md`, `results/sg13g2_stdcell.md`, `results/crosscheck.md`, `reports/m3b-ramp.md` and `reports/m3b-charlib.md`.
+Result: findings page contains all required topics and point counts; no blame or silicon-accuracy claim.
+Surprises or open points: the page explicitly distinguishes kit-following percentage differences from similar absolute-time residuals and leaves model versus foundry-method effects unresolved.
+
+## 2026-11-19 — task 8.3 — done
+What was done: added Apache-2.0 `LICENSE` and `docs/third-party.md` with pinned CharLib, ngspice, Magic, OpenVAF, ciel and kit versions and licence notices. Stated that external tools are not copied into the repository and that only difference tables are published because generated-Liberty redistribution was not independently confirmed.
+Command that proves it: inspect `LICENSE`, `docs/third-party.md`, `docker/Dockerfile` and `docker/image-digest.txt`; `git ls-files | Select-String '\.lib$'` to check no foundry Liberty file is tracked.
+Result: licence and notices exist; no `.lib` files are tracked. Release policy is difference tables only.
+Surprises or open points: ngspice has heterogeneous licences rather than one project-wide licence; the notice points to its upstream `COPYING` instead of oversimplifying.
+
+## 2026-11-19 — task 8.4 — done
+What was done: added `.github/workflows/tests.yml` for pytest on Python 3.10 and 3.12. Ran equivalent local commands with uv. Added conditional `tomli` dependency for Python <3.11 because `tomllib` is unavailable on 3.10; this is the only runtime compatibility dependency.
+Command that proves it: `uv run --python 3.10 --with '.[test]' python -m pytest -q`; `uv run --python 3.12 --with '.[test]' python -m pytest -q`.
+Result: 11 tests passed on Python 3.10.22 and 11 tests passed on Python 3.12.15.
+Surprises or open points: the initial 3.10 run failed during collection on `tomllib`; the backport fixed it without changing tests.
+
+
+## 2026-11-18 — task 6.3 timeout cleanup — done
+What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.
+Command that proves it: `$env:PYTHONPATH='E:\Personal\cellchar'; .venv/Scripts/python.exe -m pytest tests/test_run.py tests/test_reader.py tests/test_diff.py -q`; `docker stop 7a21f20a6da0`.
+Result: 11 tests passed, including a simulated subprocess timeout that requires `docker stop cellchar-sg13g2_stdcell-inv_2`; `buf_1` container stopped. No simulation cell rerun was triggered by this test.
+Surprises or open points: the original `docker run --rm` client could be killed by subprocess timeout while its unnamed container continued consuming workers. The active `nand2_1` run is allowed to finish before the requested single `nor2_1` run.

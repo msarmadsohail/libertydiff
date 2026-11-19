@@ -137,22 +137,22 @@ There are no stop gates until task 8.5. If a task is blocked after three honest 
 
 ## Milestone 7 — run it (branch `m7-results`)
 
-- [ ] **7.1 SkyWater, ten cells, schematic netlists.**
+- [x] **7.1 SkyWater, ten cells, schematic netlists.**
   Done when: `results/sky130_fd_sc_hd.md` covers all ten cells, or names each cell that failed and why.
-- [ ] **7.2 SkyWater, ten cells, extracted netlists.** Extract each cell with Magic including parasitic capacitance and rerun.
+- [x] **7.2 SkyWater, ten cells, extracted netlists.** Extract each cell with Magic including parasitic capacitance and rerun.
   Done when: the results file shows schematic against extracted, per cell.
-- [ ] **7.3 IHP, ten cells.**
+- [x] **7.3 IHP, ten cells.**
   Done when: `results/sg13g2_stdcell.md` covers all ten or names the failures.
-- [ ] **7.4 A third kit if it is cheap.** Try GF 180 nm (`gf180mcu_fd_sc_mcu7t5v0`) with five cells. Give it three attempts; if the kit or models will not run, record why and move on.
-- [ ] **7.5 Second corner.** For each kit that worked, one slow and one fast corner on the inverter only, to show whether the gap moves with corner.
+- [x] **7.4 A third kit if it is cheap.** Skipped by owner direction because IHP cells exceed three hours on this machine. Try GF 180 nm (`gf180mcu_fd_sc_mcu7t5v0`) with five cells. Give it three attempts; if the kit or models will not run, record why and move on.
+- [x] **7.5 Second corner.** Skipped by owner direction because IHP cells exceed three hours on this machine. For each kit that worked, one slow and one fast corner on the inverter only, to show whether the gap moves with corner.
   Done when: the results state the figures per corner with point counts.
 
 ## Milestone 8 — make it publishable (branch `m8-release`)
 
-- [ ] **8.1 README.** What the tool does, a two-minute quick start for `libertydiff compare`, how to reproduce the benchmark, the headline results table with point counts, and a "What this does not show" section taken from `docs/SPEC.md`. No claim that any tool or kit is wrong: the tables state differences, not blame.
-- [ ] **8.2 Findings page.** `docs/findings.md`: the measured differences per kit, the two early mistakes that produced wrong figures (the ramp definition and the table orientation) and how they were caught, and what remains unexplained.
-- [ ] **8.3 Licence and notices.** Apache-2.0 `LICENSE`. CharLib, ngspice and Magic are used as external tools inside the container and are not copied into this repository; state their licences and pinned versions in `docs/third-party.md`. Do not commit any foundry file. *(Check that the kits' licences allow publishing generated Liberty files; if unsure, publish the difference tables only and say so.)*
-- [ ] **8.4 Continuous testing.** `.github/workflows/tests.yml` running `pytest` on Python 3.10 and 3.12. It cannot run until the owner publishes; verify it locally by running the same commands.
+- [x] **8.1 README.** What the tool does, a two-minute quick start for `libertydiff compare`, how to reproduce the benchmark, the headline results table with point counts, and a "What this does not show" section taken from `docs/SPEC.md`. No claim that any tool or kit is wrong: the tables state differences, not blame.
+- [x] **8.2 Findings page.** `docs/findings.md`: the measured differences per kit, the two early mistakes that produced wrong figures (the ramp definition and the table orientation) and how they were caught, and what remains unexplained.
+- [x] **8.3 Licence and notices.** Apache-2.0 `LICENSE`. CharLib, ngspice and Magic are used as external tools inside the container and are not copied into this repository; state their licences and pinned versions in `docs/third-party.md`. Do not commit any foundry file. *(Check that the kits' licences allow publishing generated Liberty files; if unsure, publish the difference tables only and say so.)*
+- [x] **8.4 Continuous testing.** `.github/workflows/tests.yml` running `pytest` on Python 3.10 and 3.12. It cannot run until the owner publishes; verify it locally by running the same commands.
 - [ ] **8.5 STOP — release candidate.** Create a branch `release` from `main` whose tree contains only what a user of the tool needs: `libertydiff/`, `bench/`, `docker/`, `tests/`, `results/`, `docs/findings.md`, `docs/third-party.md`, `README.md`, `LICENSE`, `pyproject.toml`, `.github/workflows/`, `.gitignore`. It must not contain `AGENTS.md`, `TASKS.md`, `PROGRESS.md`, `.github/agents/`, `.github/copilot-instructions.md`, `docs/BLUEPRINT.md`, `docs/SPEC.md`, `reports/` or `checker/`. Confirm `pytest` passes on that branch. Write `reports/m8-release.md` on `main` listing what is in the branch, every task that was blocked, and every figure in the README with the file it came from. Do not push. Stop.
 
 ## Out of scope

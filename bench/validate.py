@@ -3,7 +3,10 @@
 import argparse
 from pathlib import Path
 import re
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 
 def kit_root(definition: dict, pdk_root: Path) -> Path:

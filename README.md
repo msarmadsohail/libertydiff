@@ -2,7 +2,7 @@
 
 Compare two Liberty (`.lib`) timing files point by point.
 
-**Status: early.** The comparison tool works and is tested. A reproducible benchmark that uses it, on open chip kits, is being built; its results tables are not here yet.
+The comparison tool is tested, and the benchmark harness and result tables are included. SkyWater has results for 10 of 10 cells; IHP has results for 2 of 10 cells, with the remaining cells explicitly marked unfinished or not run.
 
 ## What it does
 
@@ -55,19 +55,35 @@ Comparing a characterised cell against a foundry file is easy to get wrong in wa
 
 The tool handles the second case by construction. The first is a property of the test bench, and the benchmark states its ramp definition explicitly.
 
-## First measurements
+## Benchmark reproduction
 
-These came before the benchmark harness existed and cover three cells on two kits. They are here to show what the tool reports, not as a result about any library.
+With Docker and Python installed:
 
-Generated with CharLib running ngspice 44.2 at each kit's typical corner, compared against the foundry Liberty file shipped with the kit. Delay and transition tables.
+```sh
+docker build -f docker/Dockerfile -t cellchar-bench:m6 .
+python -m bench.run --kit sky130_fd_sc_hd --cells inv_1 --jobs 8
+python -m bench.report
+```
 
-| Kit and cell | Netlist | Points compared | Median difference | Worst difference |
-|---|---|---:|---:|---:|
-| SkyWater 130 nm, `sky130_fd_sc_hd__inv_1` | extracted with Magic | 196 | 14.6% | 260.5% |
-| SkyWater 130 nm, `sky130_fd_sc_hd__nand2_1` | schematic | 392 | 9.1% (15.0 ps) | 284.9% (224.7 ps) |
-| IHP 130 nm, `sg13g2_inv_1` | schematic | 196 | 4.7% (15.3 ps) | 64.6% (240.7 ps) |
+The benchmark definition and pinned versions are in `bench/benchmark.toml` and `docker/Dockerfile`. Generated Liberty files, logs and run records stay under `work/`; difference tables are under `results/`. Finished cells resume without rerunning. Containers use `--init`, deterministic names, a 12-CPU cap and one OpenMP thread; a timeout stops the named container.
 
-A hand-written ngspice test bench, independent of CharLib, was run on the same SkyWater inverter with the same extracted netlist. Its results matched CharLib's at 196 of 196 points, with a median difference between the two methods below 1 ps in each of the four tables. Against the foundry file the hand bench gave a median of 14.4% (15.8 ps) over the same 196 points.
+## Headline results
+
+Generated with CharLib running ngspice 44.2 at each kit's typical corner, compared against the foundry Liberty file shipped with the kit. Delay and transition tables. These are differences, not findings that either side is wrong.
+
+| Kit and cell | Netlist | Points | Unmatched | Median absolute difference | Worst absolute difference | Source |
+|---|---|---:|---:|---:|---:|---|
+| SkyWater `inv_1` | schematic | 196 | 0 | 14.5941% / 20.5034 ps | 405.277% / 229.335 ps | [CSV](results/sky130_fd_sc_hd-inv_1-schematic.csv) |
+| SkyWater `inv_1` | extracted | 196 | 0 | 14.6039% / 24.5942 ps | 260.480% / 235.390 ps | [CSV](results/sky130_fd_sc_hd-inv_1-extracted.csv) |
+| SkyWater `nand2_1` | schematic | 392 | 0 | 9.30062% / 13.4552 ps | 284.899% / 163.884 ps | [CSV](results/sky130_fd_sc_hd-nand2_1-schematic.csv) |
+| IHP `sg13g2_inv_1` | supplied schematic | 196 | 0 | 4.65003% / 15.2825 ps | 64.5966% / 240.681 ps | [CSV](results/sg13g2_stdcell-inv_1-schematic.csv) |
+| IHP `sg13g2_nand2_1` | supplied schematic | 392 | 0 | 3.50945% / 13.5150 ps | 82.0697% / 256.866 ps | [CSV](results/sg13g2_stdcell-nand2_1-schematic.csv) |
+
+SkyWater has complete results for **10 of 10 cells**, with **3,724 schematic points and 3,724 extracted points**, zero unmatched. See [the full table](results/sky130_fd_sc_hd.md).
+
+IHP has complete results for **2 of 10 cells**, with **588 points**, zero unmatched. `inv_2`, `buf_1` and `nor2_1` did not finish within three hours on this machine; the other five cells were not run because of runtime. See [the full table](results/sg13g2_stdcell.md).
+
+An independent hand-written ngspice bench agrees with CharLib within **1 ps median difference per table** on the SkyWater extracted inverter, over **196 of 196 points**. The IHP hand-bench medians are 0.491–2.380 ps per table over **196 of 196 points**. Details: [cross-check](results/crosscheck.md).
 
 How to read this:
 
@@ -84,12 +100,6 @@ How to read this:
 - ngspice is the only simulator used.
 - Nothing is compared with measured silicon.
 
-## Planned
-
-- One pinned container with ngspice, Magic and CharLib, so a run can be repeated exactly.
-- A benchmark definition covering ten combinational cells on each of SkyWater `sky130_fd_sc_hd` and IHP `sg13g2_stdcell`, with schematic and extracted netlists.
-- Results tables per kit, per cell and per table, with point counts, in percent and picoseconds.
-
 ## Tests
 
 ```sh
@@ -101,6 +111,6 @@ The tests use small fixtures and need no chip kit.
 
 ## Licence
 
-Apache-2.0. A `LICENSE` file will be added with the first release.
+Apache-2.0. See `LICENSE` and `docs/third-party.md`.
 
 CharLib, ngspice, Magic and the chip kits are separate projects under their own licences. They are used as external tools and data, and none of them is included in this repository.
