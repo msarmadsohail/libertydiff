@@ -252,6 +252,12 @@ Command that proves it: inspect `LICENSE`, `docs/third-party.md`, `docker/Docker
 Result: licence and notices exist; no `.lib` files are tracked. Release policy is difference tables only.
 Surprises or open points: ngspice has heterogeneous licences rather than one project-wide licence; the notice points to its upstream `COPYING` instead of oversimplifying.
 
+## 2026-11-19 — task 8.4 — done
+What was done: added `.github/workflows/tests.yml` for pytest on Python 3.10 and 3.12. Ran equivalent local commands with uv. Added conditional `tomli` dependency for Python <3.11 because `tomllib` is unavailable on 3.10; this is the only runtime compatibility dependency.
+Command that proves it: `uv run --python 3.10 --with '.[test]' python -m pytest -q`; `uv run --python 3.12 --with '.[test]' python -m pytest -q`.
+Result: 11 tests passed on Python 3.10.22 and 11 tests passed on Python 3.12.15.
+Surprises or open points: the initial 3.10 run failed during collection on `tomllib`; the backport fixed it without changing tests.
+
 
 ## 2026-11-18 — task 6.3 timeout cleanup — done
 What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.

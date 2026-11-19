@@ -4,7 +4,10 @@ import argparse
 import csv
 import json
 from pathlib import Path
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 from libertydiff.diff import compare_paths, summary_text, write_csv
 from .validate import kit_root

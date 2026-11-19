@@ -10,7 +10,10 @@ import re
 import shutil
 import subprocess
 import time
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 from libertydiff.reader import read_library
 from .validate import kit_root
@@ -159,8 +162,10 @@ def run_cell(kit: str, definition: dict, cell: str, repo: Path, pdk_root: Path,
     write_config(kit, definition, cell, foundry, config)
     log_path = output_dir / f"{cell}.log"
     begin = time.monotonic()
+    container_name = f"cellchar-{kit}-{cell}"
     command = [
-        "docker", "run", "--rm",
+        "docker", "run", "--rm", "--init", "--name", container_name,
+        "--cpus", "12", "-e", "OMP_NUM_THREADS=1",
         "-v", f"{repo}:/work",
         "-v", f"{root}:/pdk",
         "-w", "/work/work/m3c-ihp-init" if kit != "sky130_fd_sc_hd" else "/work",
@@ -173,6 +178,7 @@ def run_cell(kit: str, definition: dict, cell: str, repo: Path, pdk_root: Path,
             result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=10800)
             returncode = result.returncode
         except subprocess.TimeoutExpired:
+            subprocess.run(["docker", "stop", container_name], check=False, timeout=30)
             returncode = 124
     status = "finished" if returncode == 0 and lib_path.exists() else "failed"
     record = {

@@ -7,7 +7,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 from libertydiff.reader import read_library
 from .run import full_cell_name, grid
