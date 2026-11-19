@@ -27,7 +27,7 @@ Verification on the release branch:
 uv run --python 3.12 --with '.[test]' python -m pytest -q
 ```
 
-Result: **11 tests passed in 0.38 s**.
+Result: **11 tests passed in 0.30 s** on the final release tree.
 
 ## Blocked or incomplete tasks
 

@@ -261,7 +261,7 @@ Surprises or open points: the initial 3.10 run failed during collection on `toml
 ## 2026-11-19 — task 8.5 — done (STOP)
 What was done: created local `release` branch from `main`, removed every non-user file listed in the task plus internal measurement rules, ran the release tests, returned to `main` and wrote `reports/m8-release.md` with contents, incomplete work and README figure provenance. No push.
 Command that proves it: `git ls-files` on `release`; `uv run --python 3.12 --with '.[test]' python -m pytest -q` on `release`; inspect `reports/m8-release.md` on `main`.
-Result: release tree contains only the allowed paths; 11 tests passed in 0.38 s. Release report lists all incomplete work and every README figure's source CSV.
+Result: release tree contains only the allowed paths; 11 tests passed in 0.30 s on the final tree. Release report lists all incomplete work and every README figure's source CSV.
 Surprises or open points: `docs/measurement-rules.md` was not in the allowed list and was removed in a separate release commit.
 
 
