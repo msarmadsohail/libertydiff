@@ -246,6 +246,12 @@ Command that proves it: inspect `docs/findings.md` against `results/sky130_fd_sc
 Result: findings page contains all required topics and point counts; no blame or silicon-accuracy claim.
 Surprises or open points: the page explicitly distinguishes kit-following percentage differences from similar absolute-time residuals and leaves model versus foundry-method effects unresolved.
 
+## 2026-11-19 — task 8.3 — done
+What was done: added Apache-2.0 `LICENSE` and `docs/third-party.md` with pinned CharLib, ngspice, Magic, OpenVAF, ciel and kit versions and licence notices. Stated that external tools are not copied into the repository and that only difference tables are published because generated-Liberty redistribution was not independently confirmed.
+Command that proves it: inspect `LICENSE`, `docs/third-party.md`, `docker/Dockerfile` and `docker/image-digest.txt`; `git ls-files | Select-String '\.lib$'` to check no foundry Liberty file is tracked.
+Result: licence and notices exist; no `.lib` files are tracked. Release policy is difference tables only.
+Surprises or open points: ngspice has heterogeneous licences rather than one project-wide licence; the notice points to its upstream `COPYING` instead of oversimplifying.
+
 
 ## 2026-11-18 — task 6.3 timeout cleanup — done
 What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.
