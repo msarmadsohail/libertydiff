@@ -258,6 +258,12 @@ Command that proves it: `uv run --python 3.10 --with '.[test]' python -m pytest 
 Result: 11 tests passed on Python 3.10.22 and 11 tests passed on Python 3.12.15.
 Surprises or open points: the initial 3.10 run failed during collection on `tomllib`; the backport fixed it without changing tests.
 
+## 2026-11-19 — task 8.5 — done (STOP)
+What was done: created local `release` branch from `main`, removed every non-user file listed in the task plus internal measurement rules, ran the release tests, returned to `main` and wrote `reports/m8-release.md` with contents, incomplete work and README figure provenance. No push.
+Command that proves it: `git ls-files` on `release`; `uv run --python 3.12 --with '.[test]' python -m pytest -q` on `release`; inspect `reports/m8-release.md` on `main`.
+Result: release tree contains only the allowed paths; 11 tests passed in 0.38 s. Release report lists all incomplete work and every README figure's source CSV.
+Surprises or open points: `docs/measurement-rules.md` was not in the allowed list and was removed in a separate release commit.
+
 
 ## 2026-11-18 — task 6.3 timeout cleanup — done
 What was done: benchmark Docker runs now receive a deterministic `cellchar-<kit>-<cell>` name, and the three-hour timeout handler explicitly stops that named container before recording return code 124. Stopped the already-recorded failed `buf_1` container `7a21f20a6da0`; `inv_2` remains the existing failed 10,800-second record and is not being monitored.
